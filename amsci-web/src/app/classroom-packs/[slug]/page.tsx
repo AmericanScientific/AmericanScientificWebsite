@@ -19,7 +19,8 @@ import { PackPricingProvider } from "@/components/packs/PackPricing";
 import { PackOrderBox, type PackOption } from "@/components/packs/PackOrderBox";
 import { PackPhotoGrid } from "@/components/packs/PackPhotoGrid";
 import { ComponentGuestNote, ComponentOrder } from "@/components/packs/ComponentOrder";
-import { formatMegabytes } from "@/data/catalogs";
+import { FULL_CATALOG, formatMegabytes } from "@/data/catalogs";
+import packCatalogPages from "@/data/pack-catalog-pages.json";
 
 /**
  * One Classroom Pack. Static + ISR like product pages: the HTML never contains a
@@ -71,7 +72,7 @@ function BoxRow({ line, note }: { line: BoxLine; note?: string }) {
 					</h3>
 					<p className="mt-1 text-sm text-slate-500">Item {line.sku}</p>
 					<p className="mt-2 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-						{note ?? `${line.qty} in pack`}
+						{note ?? `Qty in pack: ${line.qty}`}
 					</p>
 				</div>
 			</div>
@@ -135,6 +136,8 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 	}
 
 	const guideUrl = guideHref(pack);
+	// The pack's page from the 2027 master catalog (scripts/build-pack-pages.py).
+	const catalogPage = (packCatalogPages as Record<string, { page: number; width: number; height: number }>)[pack.slug];
 
 	return (
 		<PackPricingProvider skus={pricedSkus(loaded)}>
@@ -162,6 +165,14 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 								className="gap-3"
 								tileClassName="rounded-2xl border border-slate-100 shadow-sm"
 							/>
+						) : catalogPage ? (
+							// No component photos until the kit syncs: show the top of the catalog page.
+							/* eslint-disable-next-line @next/next/no-img-element */
+							<img
+								src={`/classroom-packs/catalog/${pack.slug}.webp`}
+								alt=""
+								className="aspect-[4/3] w-full rounded-3xl border border-slate-200 object-cover object-top shadow-sm"
+							/>
 						) : (
 							<div className={`flex aspect-[4/3] items-center justify-center rounded-3xl bg-gradient-to-br text-white ${theme.tile}`} aria-hidden>
 								<CategoryIcon slug={pack.themeSlug} className="h-24 w-24" />
@@ -188,15 +199,53 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 					</div>
 				</div>
 
+				{/* The pack's page from the 2027 catalog: the full layout with every
+				    graphic. Interim until this page is rebuilt natively; the text
+				    version is in "Lesson details" below. */}
+				{catalogPage && (
+					<section aria-labelledby="catalog-page" className="mt-16">
+						<div className="flex flex-wrap items-end justify-between gap-3">
+							<h2 id="catalog-page" className="font-display text-2xl font-bold tracking-tight text-slate-900">
+								From the 2027 catalog
+							</h2>
+							<a
+								href={`${FULL_CATALOG.href}#page=${catalogPage.page}`}
+								target="_blank"
+								rel="noopener"
+								className="text-sm font-semibold text-brand-blue hover:underline"
+							>
+								Open page {catalogPage.page} in the catalog PDF
+								<span className="sr-only"> (opens in a new tab)</span> →
+							</a>
+						</div>
+						<a
+							href={`${FULL_CATALOG.href}#page=${catalogPage.page}`}
+							target="_blank"
+							rel="noopener"
+							className="mt-4 block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-lg"
+						>
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src={`/classroom-packs/catalog/${pack.slug}.webp`}
+								width={catalogPage.width}
+								height={catalogPage.height}
+								alt={`2027 catalog page ${catalogPage.page}: ${pack.name}. What's in the box with quantities per group, how to set up the stations, the 4 activities, big ideas, teacher tips and safety. A text version is under Lesson details below.`}
+								className="h-auto w-full"
+								loading="lazy"
+							/>
+						</a>
+					</section>
+				)}
+
 				{/* What's in the box */}
 				{loaded.kit && (
 					<section aria-labelledby="in-the-box" className="mt-16">
 						<h2 id="in-the-box" className="font-display text-2xl font-bold tracking-tight text-slate-900">
-							What&apos;s in the box
+							Order single components
 						</h2>
 						<p className="mt-2 max-w-2xl text-slate-500">
-							{hasDeluxe ? "Standard pack. " : ""}Every component is also sold on its own, so you can reorder
-							single items or build a refill.
+							Everything in the {hasDeluxe ? "Standard " : ""}pack is also sold on its own, for reorders and
+							refills. Quantities are items as sold (for example, 2 packs of 15).
 						</p>
 						<ComponentGuestNote />
 						<ul className="mt-6 grid gap-3">
@@ -218,8 +267,8 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 											line={l}
 											note={
 												l.standardQty
-													? `+${l.qty} more (${l.standardQty + l.qty} in Deluxe pack)`
-													: `${l.qty} in Deluxe pack`
+													? `+${l.qty} more (qty in Deluxe pack: ${l.standardQty + l.qty})`
+													: `Qty in Deluxe pack: ${l.qty}`
 											}
 										/>
 									))}
@@ -229,8 +278,12 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 					</section>
 				)}
 
-				{/* Activities */}
-				<section aria-labelledby="activities" className="mt-16">
+				{/* Text version of the catalog page (accessible + searchable). */}
+				<details className="mt-12 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+					<summary className="cursor-pointer font-display text-xl font-bold text-slate-900">
+						Lesson details (text version)
+					</summary>
+				<section aria-labelledby="activities" className="mt-6">
 					<h2 id="activities" className="font-display text-2xl font-bold tracking-tight text-slate-900">
 						The {pack.activities.length} activities
 					</h2>
@@ -279,8 +332,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 					)}
 				</section>
 
-				{/* Learn / safety / not included / guide */}
-				<div className="mt-16 grid gap-6 lg:grid-cols-3">
+				<div className="mt-8 grid gap-6 lg:grid-cols-2">
 					<section aria-labelledby="students-learn" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 id="students-learn" className="font-display text-xl font-bold text-slate-900">
 							Students learn
@@ -303,6 +355,10 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 						<h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-slate-500">Not included</h3>
 						<p className="mt-2 text-sm text-slate-700">{pack.notIncluded}</p>
 					</section>
+				</div>
+				</details>
+
+				<div className="mt-8 max-w-xl">
 					<section aria-labelledby="teachers-guide" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 id="teachers-guide" className="font-display text-xl font-bold text-slate-900">
 							Teacher&apos;s guide

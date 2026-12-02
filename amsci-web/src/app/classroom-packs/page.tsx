@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { PackPhotoGrid } from "@/components/packs/PackPhotoGrid";
 import { CLASSROOM_PACKS, PACK_CLASS_SIZE, PACK_GROUPS, PACK_LESSON_MINUTES } from "@/data/classroom-packs";
 import { loadPack } from "@/lib/classroom-packs";
+import packCatalogPages from "@/data/pack-catalog-pages.json";
 
 export const revalidate = 300;
 
@@ -45,6 +46,15 @@ export default async function ClassroomPacksPage() {
 						<li key={pack.slug} className="card-hover relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 							{photos.length > 0 ? (
 								<PackPhotoGrid products={photos.map((l) => l.product!)} className="gap-px bg-slate-100" decorative />
+							) : pack.slug in packCatalogPages ? (
+								// No component photos until the kit syncs: top of the pack's catalog page.
+								/* eslint-disable-next-line @next/next/no-img-element */
+								<img
+									src={`/classroom-packs/catalog/${pack.slug}.webp`}
+									alt=""
+									loading="lazy"
+									className="aspect-[4/3] w-full border-b border-slate-100 object-cover object-top"
+								/>
 							) : (
 								<div className={`flex aspect-[2/1] items-center justify-center bg-gradient-to-br text-white ${theme.tile}`} aria-hidden>
 									<CategoryIcon slug={pack.themeSlug} className="h-16 w-16" />
