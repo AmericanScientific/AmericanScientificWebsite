@@ -11,8 +11,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
  * - Range requests are passed through so browser PDF viewers can open a large
  *   catalog at page 1 without downloading all ~25 MB first.
  * - `?download=1` switches Content-Disposition to attachment (a real "save").
- * - Short public cache: the URLs are stable on purpose, so a rebuilt PDF is
- *   replaced in place and must show up within the hour.
+ * - `no-cache` + ETag: browsers revalidate on every open (a cheap 304 when
+ *   unchanged), so a PDF replaced in place shows up immediately.
  */
 export async function servePdf(request: Request, key: string, filename: string): Promise<Response> {
 	let bucket: R2Bucket | undefined;
@@ -35,7 +35,11 @@ export async function servePdf(request: Request, key: string, filename: string):
 	headers.set("Content-Type", "application/pdf");
 	headers.set("ETag", object.httpEtag);
 	headers.set("Accept-Ranges", "bytes");
-	headers.set("Cache-Control", "public, max-age=3600");
+	// Revalidate on every open: these URLs are stable and their PDFs get replaced
+	// in place, so a cached copy must never outlive a replacement. The ETag makes
+	// the check cheap (304, no body) when nothing changed. (Was max-age=3600, which
+	// kept serving pre-fix PDFs with dead links for up to an hour.)
+	headers.set("Cache-Control", "public, no-cache");
 	headers.set("X-Content-Type-Options", "nosniff");
 	headers.set("Content-Disposition", `${download ? "attachment" : "inline"}; filename="${filename}"`);
 
