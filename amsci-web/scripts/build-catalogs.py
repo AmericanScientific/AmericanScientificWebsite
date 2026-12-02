@@ -7,8 +7,10 @@ src/data/catalogs.json. The PDFs themselves are NOT committed: they are uploaded
 to the R2 bucket `amsci-downloads` under the `key` written here (see the
 `upload` lines this script prints) and served by src/app/catalogs/[file]/route.ts.
 
-Re-run whenever a catalog PDF is rebuilt:
-    python scripts/build-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog/Website Handoff/Catalogs"
+Re-run whenever a catalog PDF is rebuilt. First fix the placeholder links (writes
+"<folder> - linked"), then build from the linked copies and upload those:
+    python scripts/relink-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog/Website Handoff/Catalogs"
+    python scripts/build-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog/Website Handoff/Catalogs - linked"
 
 Requires PyMuPDF (fitz) and Pillow.
 """
