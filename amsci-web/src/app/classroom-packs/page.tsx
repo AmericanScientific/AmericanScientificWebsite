@@ -27,7 +27,7 @@ export default function ClassroomPacksPage() {
 			<h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Classroom Packs</h1>
 			<p className="mt-3 max-w-3xl text-slate-600">
 				Complete lesson kits, ready to sell. Each pack equips {PACK_CLASS_SIZE} ({PACK_GROUPS}) for a{" "}
-				{PACK_LESSON_MINUTES}-minute lesson with 4 activities and includes a printed 1-page teacher&apos;s guide.
+				{PACK_LESSON_MINUTES}-minute lesson with 4 activities and includes a full teacher&apos;s guide.
 				Every component is also sold on its own for reorders and refills.
 			</p>
 

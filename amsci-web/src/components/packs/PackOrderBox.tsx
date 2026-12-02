@@ -39,13 +39,21 @@ export function PackOrderBox({ options }: { options: PackOption[] }) {
 	}, [options]);
 
 	if (options.length === 0) {
+		// The kit isn't in the web catalog yet (NetSuite "Display in Web Site"):
+		// the pack is still sold, so guests get the usual sign-in prompt and
+		// signed-in buyers get the phone and email to order it now.
 		return (
 			<div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-				<p className="font-display text-lg font-semibold text-slate-900">Available soon</p>
-				<p className="mt-2 text-sm text-slate-500">
-					This pack is being added to the online catalog. Call 888-490-9002 or email
-					office@american-scientific.com to order now.
-				</p>
+				{pricing.kind === "loading" && <div aria-hidden className="skeleton-shimmer h-16 w-full rounded-lg" />}
+				{pricing.kind === "guest" && <PricingSignInPrompt />}
+				{pricing.kind === "authed" && (
+					<>
+						<p className="font-display text-lg font-semibold text-slate-900">Available now</p>
+						<p className="mt-2 text-sm text-slate-500">
+							To order this pack, call 888-490-9002 or email office@american-scientific.com.
+						</p>
+					</>
+				)}
 			</div>
 		);
 	}
@@ -125,7 +133,7 @@ export function PackOrderBox({ options }: { options: PackOption[] }) {
 							title={selected.title}
 							imageUrl={selected.imageUrl}
 							label="Add pack to order"
-							mediaSelector="[data-pack-hero] img"
+							mediaSelector="img[data-pack-hero]"
 							quantityLabel="Number of packs"
 						/>
 					</div>
