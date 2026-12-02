@@ -165,6 +165,14 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 								className="gap-3"
 								tileClassName="rounded-2xl border border-slate-100 shadow-sm"
 							/>
+						) : catalogPage ? (
+							// No component photos until the kit syncs: show the top of the catalog page.
+							/* eslint-disable-next-line @next/next/no-img-element */
+							<img
+								src={`/classroom-packs/catalog/${pack.slug}.webp`}
+								alt=""
+								className="aspect-[4/3] w-full rounded-3xl border border-slate-200 object-cover object-top shadow-sm"
+							/>
 						) : (
 							<div className={`flex aspect-[4/3] items-center justify-center rounded-3xl bg-gradient-to-br text-white ${theme.tile}`} aria-hidden>
 								<CategoryIcon slug={pack.themeSlug} className="h-24 w-24" />
