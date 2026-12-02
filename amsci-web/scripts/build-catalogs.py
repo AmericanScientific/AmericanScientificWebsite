@@ -7,8 +7,10 @@ src/data/catalogs.json. The PDFs themselves are NOT committed: they are uploaded
 to the R2 bucket `amsci-downloads` under the `key` written here (see the
 `upload` lines this script prints) and served by src/app/catalogs/[file]/route.ts.
 
-Re-run whenever a catalog PDF is rebuilt:
-    python scripts/build-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog"
+Re-run whenever a catalog PDF is rebuilt. First fix the placeholder links (writes
+"<folder> - linked"), then build from the linked copies and upload those:
+    python scripts/relink-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog/Website Handoff/Catalogs"
+    python scripts/build-catalogs.py "C:/Users/trevor/Desktop/2027 Catalog/Website Handoff/Catalogs - linked"
 
 Requires PyMuPDF (fitz) and Pillow.
 """
@@ -28,17 +30,17 @@ OUT = ROOT / "src" / "data" / "catalogs.json"
 # `match` is a filename substring; the newest matching PDF in the folder wins.
 CATALOGS = [
     {"id": "full", "title": "2027 Wholesale Catalog", "file": "2027-wholesale-catalog.pdf",
-     "match": "AMSCI-Catalog-digital-v", "dir": "."},
+     "match": "AMSCI-2027-Catalog-Full"},
     {"id": "chemistry", "title": "Chemistry", "file": "2027-chemistry-catalog.pdf",
-     "match": "AMSCI-Catalog-2027-Chemistry", "dir": "Section Catalogs"},
+     "match": "AMSCI-2027-Catalog-Chemistry"},
     {"id": "laboratory", "title": "Laboratory", "file": "2027-laboratory-catalog.pdf",
-     "match": "AMSCI-Catalog-2027-Laboratory", "dir": "Section Catalogs"},
+     "match": "AMSCI-2027-Catalog-Laboratory"},
     {"id": "plasticware", "title": "Plasticware", "file": "2027-plasticware-catalog.pdf",
-     "match": "AMSCI-Catalog-2027-Plasticware", "dir": "Section Catalogs"},
+     "match": "AMSCI-2027-Catalog-Plasticware"},
     {"id": "life-sciences", "title": "Life Sciences", "file": "2027-life-sciences-catalog.pdf",
-     "match": "AMSCI-Catalog-2027-Life-Sciences", "dir": "Section Catalogs"},
+     "match": "AMSCI-2027-Catalog-Life-Sciences"},
     {"id": "physics", "title": "Physics & Physical Science", "file": "2027-physics-catalog.pdf",
-     "match": "AMSCI-Catalog-2027-Physics", "dir": "Section Catalogs"},
+     "match": "AMSCI-2027-Catalog-Physics"},
 ]
 
 
@@ -76,7 +78,7 @@ def main() -> None:
     COVERS.mkdir(parents=True, exist_ok=True)
     out = []
     for c in CATALOGS:
-        pdf = newest(src / c["dir"], c["match"])
+        pdf = newest(src, c["match"])
         doc = fitz.open(pdf)
         pix = doc[0].get_pixmap(matrix=fitz.Matrix(1.5, 1.5))  # ~900px tall for a letter page
         img = Image.open(io.BytesIO(pix.tobytes("png")))
