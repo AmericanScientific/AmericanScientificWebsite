@@ -24,11 +24,23 @@ export function OrderControls({
 	unitPrice,
 	title,
 	imageUrl,
+	label = "Add To Order",
+	compact = false,
+	mediaSelector = "[data-hero-media] img",
+	quantityLabel = "Quantity",
 }: {
 	sku: string;
 	unitPrice?: number | null;
 	title?: string;
 	imageUrl?: string;
+	/** Button text. Keep "Add To Order" wording (e.g. "Add pack to order"). */
+	label?: string;
+	/** Smaller controls for dense lists (e.g. a pack's component rows). */
+	compact?: boolean;
+	/** Image to fly into the cart icon on add. */
+	mediaSelector?: string;
+	/** Accessible name for the quantity input; make it unique when several controls share a page. */
+	quantityLabel?: string;
 }) {
 	const { addItem, flyToCart } = useCart();
 	const [qty, setQty] = useState(1);
@@ -39,7 +51,7 @@ export function OrderControls({
 
 	function handleAdd() {
 		// Cosmetic: fly the currently-shown product photo into the cart icon.
-		const media = document.querySelector("[data-hero-media] img") as HTMLImageElement | null;
+		const media = document.querySelector(mediaSelector) as HTMLImageElement | null;
 		if (media) {
 			flyToCart({ imgSrc: media.currentSrc || media.src, from: media.getBoundingClientRect() });
 		}
@@ -47,18 +59,21 @@ export function OrderControls({
 		setAdded(true);
 	}
 
+	const box = compact ? "h-9 w-9 text-base" : "h-11 w-11 text-lg";
+	const field = compact ? "h-9 w-12" : "h-11 w-14";
+
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex items-stretch gap-3">
+		<div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
+			<div className={`flex items-stretch ${compact ? "gap-2" : "gap-3"}`}>
 				<div className="flex items-center rounded-full border border-slate-300 bg-white">
 					<button
 						type="button"
-						aria-label="Decrease quantity"
+						aria-label={`Decrease ${quantityLabel.toLowerCase()}`}
 						onClick={() => {
 							setQty((q) => Math.max(1, q - 1));
 							setAdded(false);
 						}}
-						className="flex h-11 w-11 items-center justify-center rounded-l-full text-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+						className={`flex ${box} items-center justify-center rounded-l-full text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900`}
 					>
 						−
 					</button>
@@ -71,17 +86,17 @@ export function OrderControls({
 							setQty(Number.isFinite(n) && n > 0 ? n : 1);
 							setAdded(false);
 						}}
-						aria-label="Quantity"
-						className="h-11 w-14 border-x border-slate-200 text-center text-sm font-semibold text-slate-900 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+						aria-label={quantityLabel}
+						className={`${field} border-x border-slate-200 text-center text-sm font-semibold text-slate-900 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
 					/>
 					<button
 						type="button"
-						aria-label="Increase quantity"
+						aria-label={`Increase ${quantityLabel.toLowerCase()}`}
 						onClick={() => {
 							setQty((q) => q + 1);
 							setAdded(false);
 						}}
-						className="flex h-11 w-11 items-center justify-center rounded-r-full text-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+						className={`flex ${box} items-center justify-center rounded-r-full text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900`}
 					>
 						+
 					</button>
@@ -90,7 +105,7 @@ export function OrderControls({
 				<button
 					type="button"
 					onClick={handleAdd}
-					className="brand-gradient shine-loop group inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-lg shadow-brand-blue/20 transition-all hover:shadow-xl hover:brightness-105 active:scale-[0.99]"
+					className={`brand-gradient ${compact ? "" : "shine-loop"} group inline-flex flex-1 items-center justify-center gap-2 rounded-full ${compact ? "px-4" : "px-6"} text-sm font-semibold text-white shadow-lg shadow-brand-blue/20 transition-all hover:shadow-xl hover:brightness-105 active:scale-[0.99]`}
 				>
 					{added ? (
 						<>
@@ -104,7 +119,7 @@ export function OrderControls({
 							<svg viewBox="0 0 24 24" className="h-5 w-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
 								<path d="M12 5v14M5 12h14" />
 							</svg>
-							Add To Order
+							{label}
 						</>
 					)}
 				</button>

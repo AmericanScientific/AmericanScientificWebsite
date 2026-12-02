@@ -133,8 +133,24 @@ export function SiteHeader() {
 								);
 							})}
 
-							{/* Resources — pushed to the far right */}
+							{/* Classroom Packs + Catalogs + Resources — pushed to the far right */}
 							<li className="ml-auto">
+								<Link
+									href="/classroom-packs"
+									className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+								>
+									Classroom Packs
+								</Link>
+							</li>
+							<li>
+								<Link
+									href="/catalogs"
+									className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+								>
+									Catalogs
+								</Link>
+							</li>
+							<li>
 								<Link
 									href="/resources"
 									className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100"
@@ -163,6 +179,12 @@ export function SiteHeader() {
 								{category.name}
 							</Link>
 						))}
+						<Link href="/classroom-packs" className="whitespace-nowrap rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700">
+							Classroom Packs
+						</Link>
+						<Link href="/catalogs" className="whitespace-nowrap rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700">
+							Catalogs
+						</Link>
 						<Link href="/resources" className="whitespace-nowrap rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700">
 							Resources
 						</Link>

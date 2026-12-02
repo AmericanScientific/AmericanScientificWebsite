@@ -77,6 +77,14 @@
 			"database_id": "53ff7b8e-d672-43d4-aa39-9682003a07e2"
 		}
 	],
+	// Downloadable PDFs (2027 catalogs + Classroom Pack teacher's guides). R2, not
+	// static assets: the master catalog (~25 MB) sits at the 25 MiB asset limit.
+	// Served same-origin by src/lib/downloads.ts under stable URLs, so a rebuilt
+	// PDF is replaced in place with `wrangler r2 object put` and no deploy.
+	// The bucket must exist BEFORE this deploys (`wrangler r2 bucket create amsci-downloads`).
+	"r2_buckets": [
+		{ "binding": "DOWNLOADS", "bucket_name": "amsci-downloads" }
+	],
 	// Per-IP rate limiters for the AI assistant (/api/chat). Native Cloudflare
 	// rate limiting — in-memory at the edge, no storage cost, per-colo. BURST
 	// blocks rapid-fire abuse; SUSTAINED bounds per-minute volume. See
