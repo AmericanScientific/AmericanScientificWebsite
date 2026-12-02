@@ -1,0 +1,32 @@
+{
+	"acids-bases-ph": {
+		"page": 10,
+		"width": 1600,
+		"height": 2071
+	},
+	"liquid-handling-pipetting": {
+		"page": 61,
+		"width": 1600,
+		"height": 2071
+	},
+	"heart-lungs": {
+		"page": 91,
+		"width": 1600,
+		"height": 2071
+	},
+	"insects-field-study": {
+		"page": 92,
+		"width": 1600,
+		"height": 2071
+	},
+	"simple-circuits": {
+		"page": 160,
+		"width": 1600,
+		"height": 2071
+	},
+	"magnetism": {
+		"page": 161,
+		"width": 1600,
+		"height": 2071
+	}
+}
