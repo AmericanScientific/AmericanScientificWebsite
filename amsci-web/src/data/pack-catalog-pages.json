@@ -1,32 +1,220 @@
 {
 	"acids-bases-ph": {
 		"page": 10,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 688
+		},
+		"diagram": {
+			"width": 901,
+			"height": 397
+		},
+		"items": {
+			"2092-10": {
+				"width": 480,
+				"height": 157
+			},
+			"2091-01": {
+				"width": 420,
+				"height": 353
+			},
+			"2091-02": {
+				"width": 456,
+				"height": 347
+			},
+			"1123-00": {
+				"width": 475,
+				"height": 348
+			},
+			"1085-34": {
+				"width": 480,
+				"height": 86
+			},
+			"9218-11": {
+				"width": 480,
+				"height": 250
+			},
+			"5714-03": {
+				"width": 188,
+				"height": 338
+			},
+			"2203-30": {
+				"width": 147,
+				"height": 353
+			}
+		}
 	},
 	"liquid-handling-pipetting": {
 		"page": 61,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 689
+		},
+		"diagram": {
+			"width": 901,
+			"height": 397
+		},
+		"items": {
+			"1085-34": {
+				"width": 480,
+				"height": 86
+			},
+			"2203-30": {
+				"width": 139,
+				"height": 353
+			},
+			"2203-31": {
+				"width": 216,
+				"height": 356
+			},
+			"7001-00": {
+				"width": 233,
+				"height": 356
+			},
+			"5910-30": {
+				"width": 106,
+				"height": 341
+			},
+			"1123-00": {
+				"width": 475,
+				"height": 348
+			}
+		}
 	},
 	"heart-lungs": {
 		"page": 91,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 689
+		},
+		"diagram": {
+			"width": 901,
+			"height": 400
+		},
+		"items": {
+			"3646-02": {
+				"width": 335,
+				"height": 354
+			},
+			"9456-05": {
+				"width": 362,
+				"height": 352
+			},
+			"3646-15": {
+				"width": 465,
+				"height": 352
+			}
+		}
 	},
 	"insects-field-study": {
 		"page": 92,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 690
+		},
+		"diagram": {
+			"width": 901,
+			"height": 397
+		},
+		"items": {
+			"9112-30": {
+				"width": 292,
+				"height": 350
+			},
+			"6457-75": {
+				"width": 178,
+				"height": 355
+			},
+			"1010-09": {
+				"width": 380,
+				"height": 351
+			},
+			"1055-55": {
+				"width": 480,
+				"height": 122
+			},
+			"1203-11": {
+				"width": 58,
+				"height": 350
+			},
+			"9115-12": {
+				"width": 243,
+				"height": 355
+			}
+		}
 	},
 	"simple-circuits": {
 		"page": 160,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 693
+		},
+		"diagram": {
+			"width": 901,
+			"height": 435
+		},
+		"items": {
+			"3163-01": {
+				"width": 480,
+				"height": 401
+			},
+			"3160-00": {
+				"width": 480,
+				"height": 308
+			},
+			"3147-21": {
+				"width": 442,
+				"height": 317
+			},
+			"1911-11": {
+				"width": 378,
+				"height": 131
+			},
+			"4009-15": {
+				"width": 480,
+				"height": 343
+			},
+			"4008-22": {
+				"width": 480,
+				"height": 274
+			}
+		}
 	},
 	"magnetism": {
 		"page": 161,
-		"width": 1600,
-		"height": 2071
+		"setup": {
+			"width": 1401,
+			"height": 692
+		},
+		"diagram": {
+			"width": 901,
+			"height": 403
+		},
+		"items": {
+			"3101-02": {
+				"width": 480,
+				"height": 346
+			},
+			"3102-02": {
+				"width": 160,
+				"height": 336
+			},
+			"3121-01": {
+				"width": 345,
+				"height": 354
+			},
+			"3124-00": {
+				"width": 162,
+				"height": 352
+			},
+			"3111-01G": {
+				"width": 316,
+				"height": 347
+			},
+			"4010-70": {
+				"width": 480,
+				"height": 186
+			}
+		}
 	}
 }

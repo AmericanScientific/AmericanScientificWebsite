@@ -3,10 +3,8 @@ import Link from "next/link";
 import { canonicalMeta } from "@/lib/site";
 import { categoryTheme } from "@/lib/categoryTheme";
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { PackPhotoGrid } from "@/components/packs/PackPhotoGrid";
 import { CLASSROOM_PACKS, PACK_CLASS_SIZE, PACK_GROUPS, PACK_LESSON_MINUTES } from "@/data/classroom-packs";
-import { loadPack } from "@/lib/classroom-packs";
-import packCatalogPages from "@/data/pack-catalog-pages.json";
+import { catalogPageData } from "@/lib/classroom-packs";
 
 export const revalidate = 300;
 
@@ -18,16 +16,11 @@ export const metadata: Metadata = {
 
 /**
  * /classroom-packs: one card per pack. Static + ISR; no prices here (cards link
- * to the pack page, where pricing is gated). Card photos are the pack's own
- * NetSuite component photos (the kit items have no image of their own).
+ * to the pack page, where pricing is gated). Each card shows the pack's setup
+ * illustration from its 2027 catalog page (scripts/build-pack-pages.py).
  */
-export default async function ClassroomPacksPage() {
-	const packs = await Promise.all(
-		CLASSROOM_PACKS.map(async (pack) => {
-			const loaded = await loadPack(pack);
-			return { pack, photos: loaded.box.filter((l) => l.product?.imageUrl).slice(0, 4) };
-		}),
-	);
+export default function ClassroomPacksPage() {
+	const packs = CLASSROOM_PACKS.map((pack) => ({ pack, art: catalogPageData(pack.slug) }));
 
 	return (
 		<div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -39,21 +32,21 @@ export default async function ClassroomPacksPage() {
 			</p>
 
 			<ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{packs.map(({ pack, photos }) => {
+				{packs.map(({ pack, art }) => {
 					const theme = categoryTheme(pack.themeSlug);
 					const href = `/classroom-packs/${pack.slug}`;
 					return (
 						<li key={pack.slug} className="card-hover relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-							{photos.length > 0 ? (
-								<PackPhotoGrid products={photos.map((l) => l.product!)} className="gap-px bg-slate-100" decorative />
-							) : pack.slug in packCatalogPages ? (
-								// No component photos until the kit syncs: top of the pack's catalog page.
+							{art ? (
+								// The pack's setup illustration from its 2027 catalog page.
 								/* eslint-disable-next-line @next/next/no-img-element */
 								<img
-									src={`/classroom-packs/catalog/${pack.slug}.webp`}
+									src={`/classroom-packs/art/${pack.slug}-setup.webp`}
+									width={art.setup.width}
+									height={art.setup.height}
 									alt=""
 									loading="lazy"
-									className="aspect-[4/3] w-full border-b border-slate-100 object-cover object-top"
+									className="aspect-[2/1] w-full border-b border-slate-100 bg-white object-cover"
 								/>
 							) : (
 								<div className={`flex aspect-[2/1] items-center justify-center bg-gradient-to-br text-white ${theme.tile}`} aria-hidden>
