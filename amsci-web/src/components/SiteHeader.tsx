@@ -13,11 +13,12 @@ import { AccountNav } from "@/components/AccountNav";
  * A thin brand strip sits above a blurred nav bar with the am-sci logo and
  * taxonomy-driven navigation. Parents with children reveal an icon-accented
  * flyout of subcategories on hover/focus (pure CSS — stays a server component);
- * standalone nodes (Special) link straight through, and external sources (PHYWE)
+ * standalone nodes link straight through, and external sources (PHYWE)
  * link to their own page.
  */
 export function SiteHeader() {
-	const categories = getTopLevelCategories();
+	// "Special" stays a category (footer, product breadcrumbs) but is not in the header nav.
+	const categories = getTopLevelCategories().filter((c) => c.slug !== "special");
 
 	return (
 		<header className="sticky top-0 z-50">

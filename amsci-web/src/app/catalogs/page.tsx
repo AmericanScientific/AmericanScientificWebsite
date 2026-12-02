@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { canonicalMeta } from "@/lib/site";
 import { FULL_CATALOG, SECTION_CATALOGS, formatMegabytes, type CatalogPdf } from "@/data/catalogs";
 
@@ -64,12 +63,7 @@ export default function CatalogsPage() {
 		<div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
 			<h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Catalogs</h1>
 			<p className="mt-3 max-w-2xl text-slate-600">
-				The 2027 American Scientific wholesale line as print-ready PDFs. Share them with your customers or use
-				them to plan your next order. Catalogs do not list prices.{" "}
-				<Link href="/login" className="font-semibold text-brand-blue hover:underline">
-					Sign in
-				</Link>{" "}
-				to see your account pricing.
+				Explore the 2027 American Scientific catalog in book format, as a whole or by section.
 			</p>
 
 			{/* Featured: the full catalog */}
@@ -118,17 +112,18 @@ export default function CatalogsPage() {
 							className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
 							style={{ borderTop: `4px solid ${c.color}` }}
 						>
-							<div className="p-3 pb-0 sm:p-4 sm:pb-0">
+							<a href={c.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden className="block p-3 pb-0 transition-opacity hover:opacity-90 sm:p-4 sm:pb-0">
+								{/* Same as the card's View button. */}
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
 									src={c.cover}
 									width={c.coverWidth}
 									height={c.coverHeight}
-									alt={`Cover of the 2027 ${c.title} section catalog`}
+									alt=""
 									loading="lazy"
 									className="h-auto w-full rounded-md ring-1 ring-black/5"
 								/>
-							</div>
+							</a>
 							<div className="flex flex-1 flex-col p-3 sm:p-4">
 								<h3 className="font-display text-base font-bold leading-tight text-slate-900 sm:text-lg">
 									<span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: c.color }} aria-hidden />
