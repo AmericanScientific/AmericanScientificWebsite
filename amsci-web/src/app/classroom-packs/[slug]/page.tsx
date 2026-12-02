@@ -10,6 +10,7 @@ import {
 	PACK_GROUPS,
 	PACK_LESSON_MINUTES,
 	PACK_SETUP_MINUTES,
+	guideFileHref,
 	guideHref,
 	packBySlug,
 } from "@/data/classroom-packs";
@@ -160,7 +161,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 	const standardTiles = loaded.tiles.filter((t) => !t.deluxe);
 	const deluxeTiles = loaded.tiles.filter((t) => t.deluxe);
 	const shortName = pack.name.replace(/ Classroom Pack$/, "");
-	const firstPhoto = loaded.tiles.find((t) => t.products[0]?.product.imageUrl)?.products[0]?.product.imageUrl ?? "";
+	const packImage = `/classroom-packs/art/${pack.slug}-setup.webp`;
 
 	const options: PackOption[] = [];
 	if (loaded.kit) {
@@ -170,7 +171,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 			detail: `${standardTiles.length} components`,
 			sku: loaded.kit.sku,
 			title: pack.name,
-			imageUrl: firstPhoto,
+			imageUrl: packImage,
 		});
 		if (hasDeluxe && loaded.deluxe) {
 			options.push({
@@ -179,7 +180,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 				detail: `Standard plus ${deluxeTiles.length} Deluxe ${deluxeTiles.length === 1 ? "add" : "adds"}`,
 				sku: loaded.deluxe.sku,
 				title: `${pack.name}, Deluxe`,
-				imageUrl: firstPhoto,
+				imageUrl: packImage,
 			});
 		}
 	}
@@ -193,7 +194,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 		...pack.activities.map((a, i) => ({ label: `Act. ${i + 1}`, value: String(a.minutes) })),
 	];
 	const orderable = loaded.tiles.flatMap((t) => t.products.map((p) => ({ ...p, deluxe: t.deluxe, qtyInPack: t.qtyInPack })));
-	const guideUrl = guideHref(pack);
+	const fullGuideUrl = guideFileHref(pack.fullGuide.file);
 
 	return (
 		<PackPricingProvider skus={pricedSkus(loaded)}>
@@ -231,7 +232,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 							</h1>
 							<p className="mt-4 max-w-xl text-lg text-white/90">{pack.summary}</p>
 							<p className="mt-4 text-sm font-medium text-white/80">
-								1 pack = {PACK_CLASS_SIZE} ({PACK_GROUPS}) · Printed 1-page teacher&apos;s guide included
+								1 pack = {PACK_CLASS_SIZE} ({PACK_GROUPS}) · Teacher&apos;s guide included
 							</p>
 						</div>
 
@@ -302,6 +303,7 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 									width={art.setup.width}
 									height={art.setup.height}
 									alt={pack.setup.artAlt}
+									data-pack-hero
 									className="h-auto w-full rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-6"
 								/>
 							</>
@@ -426,12 +428,15 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 							Teacher&apos;s guide
 						</h2>
 						<p className="mt-3 text-sm text-slate-700">
-							A printed 1-page guide ships in every pack. Preview it here or share it with your customers.
+							The full {pack.fullGuide.pages}-page guide: materials, background, step-by-step activities, diagrams,
+							troubleshooting and standards. Preview it here or share it with your customers.
 						</p>
-						<p className="mt-2 text-xs text-slate-500">PDF · 1 page · {formatMegabytes(pack.guide.bytes)}</p>
+						<p className="mt-2 text-xs text-slate-500">
+							PDF · {pack.fullGuide.pages} pages · {formatMegabytes(pack.fullGuide.bytes)}
+						</p>
 						<div className="mt-5 flex flex-wrap gap-2">
 							<a
-								href={guideUrl}
+								href={fullGuideUrl}
 								target="_blank"
 								rel="noopener"
 								className="brand-gradient inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-blue/20 transition-all hover:shadow-xl hover:brightness-105"
@@ -439,13 +444,27 @@ export default async function ClassroomPackPage({ params }: { params: Promise<{ 
 								View guide<span className="sr-only"> (PDF, opens in a new tab)</span>
 							</a>
 							<a
-								href={`${guideUrl}?download=1`}
+								href={`${fullGuideUrl}?download=1`}
 								download
 								className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
 							>
 								Download PDF
 							</a>
 						</div>
+						<ul className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
+							<li>
+								<a href={guideFileHref(pack.booklet.file)} target="_blank" rel="noopener" className="font-semibold text-brand-blue hover:underline">
+									Print booklet<span className="sr-only"> (PDF, opens in a new tab)</span>
+								</a>
+								<span className="text-slate-500"> · print double-sided, fold in half · {formatMegabytes(pack.booklet.bytes)}</span>
+							</li>
+							<li>
+								<a href={guideHref(pack)} target="_blank" rel="noopener" className="font-semibold text-brand-blue hover:underline">
+									1-page quick guide<span className="sr-only"> (PDF, opens in a new tab)</span>
+								</a>
+								<span className="text-slate-500"> · {formatMegabytes(pack.guide.bytes)}</span>
+							</li>
+						</ul>
 						{art && (
 							<a
 								href={`${FULL_CATALOG.href}#page=${art.page}`}

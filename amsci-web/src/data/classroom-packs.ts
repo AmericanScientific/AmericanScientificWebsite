@@ -73,8 +73,12 @@ export interface ClassroomPack {
 	teacherTips: string[];
 	safety: string[];
 	notIncluded: string;
-	/** Teacher's guide PDF in R2 (`classroom-packs/guides/<file>`). */
+	/** 1-page teacher's guide PDF in R2 (`classroom-packs/guides/<file>`). */
 	guide: { file: string; bytes: number };
+	/** Full teacher's guide, page by page for screens. */
+	fullGuide: { file: string; bytes: number; pages: number };
+	/** The same full guide imposed as a booklet, to print double-sided. */
+	booklet: { file: string; bytes: number };
 }
 
 /** Facts shared by every pack (from the catalog pages). */
@@ -158,6 +162,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "Alcohol wipes, mouthpieces or straws and data sheets not included.",
 		guide: { file: "heart-lungs-teachers-guide.pdf", bytes: 790431 },
+		fullGuide: { file: "heart-lungs-teachers-guide-full.pdf", bytes: 1607318, pages: 8 },
+		booklet: { file: "heart-lungs-teachers-guide-booklet.pdf", bytes: 1623718 },
 	},
 	{
 		slug: "acids-bases-ph",
@@ -244,6 +250,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "Household liquids, red cabbage and paper towels not included.",
 		guide: { file: "acids-bases-ph-teachers-guide.pdf", bytes: 876752 },
+		fullGuide: { file: "acids-bases-ph-teachers-guide-full.pdf", bytes: 1924403, pages: 8 },
+		booklet: { file: "acids-bases-ph-teachers-guide-booklet.pdf", bytes: 1941599 },
 	},
 	{
 		slug: "liquid-handling-pipetting",
@@ -322,6 +330,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "Water, food coloring, salt and paper towels not included.",
 		guide: { file: "liquid-handling-pipetting-teachers-guide.pdf", bytes: 685909 },
+		fullGuide: { file: "liquid-handling-pipetting-teachers-guide-full.pdf", bytes: 1576463, pages: 8 },
+		booklet: { file: "liquid-handling-pipetting-teachers-guide-booklet.pdf", bytes: 1592396 },
 	},
 	{
 		slug: "magnetism",
@@ -399,6 +409,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "Paper, zip-top bags and paper clips not included.",
 		guide: { file: "magnetism-teachers-guide.pdf", bytes: 1667006 },
+		fullGuide: { file: "magnetism-teachers-guide-full.pdf", bytes: 2271772, pages: 8 },
+		booklet: { file: "magnetism-teachers-guide-booklet.pdf", bytes: 2287602 },
 	},
 	{
 		slug: "simple-circuits",
@@ -477,6 +489,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "D cells not included.",
 		guide: { file: "simple-circuits-teachers-guide.pdf", bytes: 2933544 },
+		fullGuide: { file: "simple-circuits-teachers-guide-full.pdf", bytes: 3202684, pages: 8 },
+		booklet: { file: "simple-circuits-teachers-guide-booklet.pdf", bytes: 3220543 },
 	},
 	{
 		slug: "insects-field-study",
@@ -554,6 +568,8 @@ export const CLASSROOM_PACKS: ClassroomPack[] = [
 		],
 		notIncluded: "Live caterpillars, ants, food plants and collecting cups not included.",
 		guide: { file: "insects-field-study-teachers-guide.pdf", bytes: 902476 },
+		fullGuide: { file: "insects-field-study-teachers-guide-full.pdf", bytes: 1857564, pages: 8 },
+		booklet: { file: "insects-field-study-teachers-guide-booklet.pdf", bytes: 1874058 },
 	},
 ];
 
@@ -572,13 +588,21 @@ export function packHref(pack: ClassroomPack, sku?: string): string {
 	return sku && pack.deluxeSku && sku.toLowerCase() === pack.deluxeSku.toLowerCase() ? `${base}?pack=deluxe` : base;
 }
 
-/** Public URL of a pack's teacher's guide PDF. */
-export function guideHref(pack: ClassroomPack): string {
-	return `/classroom-packs/guides/${pack.guide.file}`;
+/** Public URL of a teacher's guide PDF (any of a pack's guide files). */
+export function guideFileHref(file: string): string {
+	return `/classroom-packs/guides/${file}`;
 }
 
-/** Teacher's guide by public file name (route allowlist). */
-export function packByGuideFile(file: string): ClassroomPack | undefined {
+/** Public URL of a pack's 1-page teacher's guide PDF. */
+export function guideHref(pack: ClassroomPack): string {
+	return guideFileHref(pack.guide.file);
+}
+
+/** Teacher's guide by public file name (route allowlist): 1-page, full or booklet. */
+export function guideByFile(file: string): string | undefined {
 	const f = file.toLowerCase();
-	return CLASSROOM_PACKS.find((p) => p.guide.file === f);
+	for (const p of CLASSROOM_PACKS) {
+		for (const g of [p.guide, p.fullGuide, p.booklet]) if (g.file === f) return g.file;
+	}
+	return undefined;
 }
