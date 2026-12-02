@@ -3,6 +3,7 @@ import { SITE_ORIGIN } from "@/lib/site";
 import { getTopLevelCategories } from "@/data/categories";
 import { allPages, pageForSku, slugForPage } from "@/data/variant-groups";
 import { getAllProducts } from "@/data/products";
+import { CLASSROOM_PACKS, packForSku } from "@/data/classroom-packs";
 
 /**
  * Served at /sitemap.xml.
@@ -34,6 +35,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		{ url: `${SITE_ORIGIN}/resources`, changeFrequency: "monthly", priority: 0.6 },
 		{ url: `${SITE_ORIGIN}/phywe`, changeFrequency: "monthly", priority: 0.6 },
 		{ url: `${SITE_ORIGIN}/phywe/products`, changeFrequency: "weekly", priority: 0.6 },
+		{ url: `${SITE_ORIGIN}/catalogs`, changeFrequency: "monthly", priority: 0.7 },
+		{ url: `${SITE_ORIGIN}/classroom-packs`, changeFrequency: "monthly", priority: 0.8 },
+		...CLASSROOM_PACKS.map((pack) => ({
+			url: `${SITE_ORIGIN}/classroom-packs/${pack.slug}`,
+			changeFrequency: "weekly" as const,
+			priority: 0.8,
+		})),
 	];
 
 	// Category tree: top-level pages plus every child. `external` parents link
@@ -59,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const grouped = allPages()
 		.filter((page) => page.members.some((m) => liveSkus.has(m.item_number.toLowerCase())))
 		.map((page) => slugForPage(page));
-	const ungrouped = live.filter((p) => !pageForSku(p.sku)).map((p) => encodeURIComponent(p.sku.toLowerCase()));
+	const ungrouped = live.filter((p) => !pageForSku(p.sku) && !packForSku(p.sku)).map((p) => encodeURIComponent(p.sku.toLowerCase()));
 	const products: MetadataRoute.Sitemap = [...grouped, ...ungrouped].map((slug) => ({
 		url: `${SITE_ORIGIN}/product/${slug}`,
 		changeFrequency: "weekly",

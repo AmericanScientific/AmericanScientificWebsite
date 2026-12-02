@@ -23,6 +23,7 @@ import { ProductVariantView, type VariantOption } from "@/components/ProductVari
 import { ProductPrice } from "@/components/ProductPrice";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { TeacherGuideButtons } from "@/components/TeacherGuideButtons";
+import { packForSku, packHref } from "@/data/classroom-packs";
 import { ProductDescription } from "@/components/ProductDescription";
 import { descriptionPlainText, trimForMeta } from "@/lib/content";
 
@@ -137,6 +138,10 @@ export default async function ProductPage({
 			const target = isMultiVariant(bySku) ? `${pagePath(bySku)}?sku=${slug}` : pagePath(bySku);
 			permanentRedirect(target);
 		}
+
+		// Classroom Pack kits have their own pages (/classroom-packs/<slug>).
+		const pack = packForSku(slug);
+		if (pack) permanentRedirect(packHref(pack, slug));
 
 		// Ungrouped: a product synced in after product_groups.json was generated.
 		const synthesized = await resolvePage(slug);

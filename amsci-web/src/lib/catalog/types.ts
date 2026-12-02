@@ -39,6 +39,22 @@ export interface CatalogRecord {
 	searchKeywords: string | null;
 	/** lastmodifieddate — drives incremental sync. */
 	lastModified: string | null;
+	/**
+	 * Kit items only: the kit's component lines (NetSuite `itemmember`), in
+	 * NetSuite line order. Empty for non-kits. Read at sync time so quantities are
+	 * never hardcoded in the storefront.
+	 */
+	members?: KitMember[];
+}
+
+/** One component line of a NetSuite Kit item. */
+export interface KitMember {
+	/** Component's NetSuite internal id. */
+	internalId: string;
+	/** Component SKU (`itemid`). */
+	sku: string;
+	/** Quantity of this component in one kit. */
+	qty: number;
 }
 
 /**

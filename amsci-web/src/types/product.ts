@@ -74,10 +74,20 @@ export interface Product {
 	 * `/api/teacher-guide?sku=…` so the raw NetSuite URL stays server-side.
 	 */
 	teacherGuideAvailable?: boolean;
+
+	/**
+	 * Explicit link target that overrides the product route. Set for Classroom
+	 * Pack kit SKUs, which live at /classroom-packs/<slug> rather than /product/.
+	 */
+	href?: string;
+
+	/** Kit items only: component lines from NetSuite (sku + qty per kit). */
+	members?: { internalId: string; sku: string; qty: number }[];
 }
 
 /** Where a card or suggestion links: grouped search hits open their own option via ?sku=. */
 export function productHref(product: Product): string {
+	if (product.href) return product.href;
 	if (!product.pageSlug) return `/product/${productSlug(product)}`;
 	return product.variantSku
 		? `/product/${product.pageSlug}?sku=${encodeURIComponent(product.variantSku)}`

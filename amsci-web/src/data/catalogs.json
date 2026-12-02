@@ -1,0 +1,80 @@
+[
+	{
+		"id": "full",
+		"title": "2027 Wholesale Catalog",
+		"key": "catalogs/2027-wholesale-catalog.pdf",
+		"href": "/catalogs/2027-wholesale-catalog.pdf",
+		"pages": 166,
+		"bytes": 24795396,
+		"cover": "/catalogs/covers/full.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#0c84cc",
+		"source": "AMSCI-Catalog-digital-v41 (12-2-26).pdf"
+	},
+	{
+		"id": "chemistry",
+		"title": "Chemistry",
+		"key": "catalogs/2027-chemistry-catalog.pdf",
+		"href": "/catalogs/2027-chemistry-catalog.pdf",
+		"pages": 11,
+		"bytes": 6653877,
+		"cover": "/catalogs/covers/chemistry.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#842424",
+		"source": "AMSCI-Catalog-2027-Chemistry (12-2-26).pdf"
+	},
+	{
+		"id": "laboratory",
+		"title": "Laboratory",
+		"key": "catalogs/2027-laboratory-catalog.pdf",
+		"href": "/catalogs/2027-laboratory-catalog.pdf",
+		"pages": 55,
+		"bytes": 11773014,
+		"cover": "/catalogs/covers/laboratory.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#245484",
+		"source": "AMSCI-Catalog-2027-Laboratory (12-2-26).pdf"
+	},
+	{
+		"id": "plasticware",
+		"title": "Plasticware",
+		"key": "catalogs/2027-plasticware-catalog.pdf",
+		"href": "/catalogs/2027-plasticware-catalog.pdf",
+		"pages": 24,
+		"bytes": 8036660,
+		"cover": "/catalogs/covers/plasticware.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#84540c",
+		"source": "AMSCI-Catalog-2027-Plasticware (12-2-26).pdf"
+	},
+	{
+		"id": "life-sciences",
+		"title": "Life Sciences",
+		"key": "catalogs/2027-life-sciences-catalog.pdf",
+		"href": "/catalogs/2027-life-sciences-catalog.pdf",
+		"pages": 13,
+		"bytes": 7111409,
+		"cover": "/catalogs/covers/life-sciences.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#0c3c24",
+		"source": "AMSCI-Catalog-2027-Life-Sciences (12-2-26).pdf"
+	},
+	{
+		"id": "physics",
+		"title": "Physics & Physical Science",
+		"key": "catalogs/2027-physics-catalog.pdf",
+		"href": "/catalogs/2027-physics-catalog.pdf",
+		"pages": 74,
+		"bytes": 17952891,
+		"cover": "/catalogs/covers/physics.webp",
+		"coverWidth": 640,
+		"coverHeight": 828,
+		"color": "#3c246c",
+		"source": "AMSCI-Catalog-2027-Physics (12-2-26).pdf"
+	}
+]

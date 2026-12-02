@@ -22,11 +22,11 @@ const now = new Date().toISOString();
 const rows = catalog.map((c) =>
 	`(${q(c.internalId)},${q(c.sku ?? "")},${q(c.title ?? "")},${q(c.description ?? "")},${num(c.price)},` +
 	`${q(c.image)},${q(JSON.stringify(c.gallery ?? []))},${q(JSON.stringify(c.grades ?? []))},` +
-	`${q(c.categoryName)},${q(c.itemType)},${q(c.size)},${q(c.searchKeywords)},${q(c.lastModified)},${q(now)})`,
+	`${q(c.categoryName)},${q(c.itemType)},${q(c.size)},${q(c.searchKeywords)},${q(c.lastModified)},${q(now)},${q(JSON.stringify(c.members ?? []))})`,
 );
 
 const cols =
-	"internal_id,sku,title,description,price,image,gallery,grades,category_name,item_type,size,search_keywords,last_modified,synced_at";
+	"internal_id,sku,title,description,price,image,gallery,grades,category_name,item_type,size,search_keywords,last_modified,synced_at,members";
 
 // Chunk into multi-row INSERTs. Kept small: descriptions are long and D1 caps
 // the per-statement byte size (SQLITE_TOOBIG).

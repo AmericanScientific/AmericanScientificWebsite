@@ -14,7 +14,7 @@
  */
 import type { NetSuiteClient } from "../netsuite/client";
 import { buildFileUrlMap, parseFileId } from "../netsuite/images";
-import type { CatalogRecord, TierPriceRecord } from "./types";
+import type { CatalogRecord, KitMember, TierPriceRecord } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -100,6 +100,42 @@ async function fetchBasePrices(client: NetSuiteClient, itemIds: string[]): Promi
 }
 
 /**
+ * Component lines for a set of Kit item ids → Map<kitId, KitMember[]>.
+ *
+ * Reads NetSuite `itemmember` (the kit's member sublist) so pack contents and
+ * quantities come from the system of record, never from storefront constants.
+ * Lines keep NetSuite's line order (`linenumber`). Paginated: a kit can have
+ * many lines and a 200-kit chunk could exceed one page.
+ */
+async function fetchKitMembers(client: NetSuiteClient, kitIds: string[]): Promise<Map<string, KitMember[]>> {
+	const map = new Map<string, KitMember[]>();
+	const chunk = 200;
+	for (let i = 0; i < kitIds.length; i += chunk) {
+		const ids = kitIds.slice(i, i + chunk).filter(Boolean);
+		if (ids.length === 0) continue;
+		const select =
+			`SELECT im.parentitem AS kit, im.item AS member, c.itemid AS sku, im.quantity AS qty, im.linenumber AS line ` +
+			`FROM itemmember im JOIN item c ON c.id = im.item ` +
+			`WHERE im.parentitem IN (${ids.join(",")}) ORDER BY im.parentitem, im.linenumber`;
+		for (let offset = 0; ; offset += PAGE) {
+			const page = await client.suiteql<Row>(select, { limit: PAGE, offset });
+			for (const r of page.items) {
+				const kit = str(r.kit);
+				const member = str(r.member);
+				const sku = str(r.sku);
+				const qty = Number(r.qty);
+				if (!kit || !member || !sku || !Number.isFinite(qty) || qty <= 0) continue;
+				const list = map.get(kit) ?? [];
+				list.push({ internalId: member, sku, qty });
+				map.set(kit, list);
+			}
+			if (!page.hasMore) break;
+		}
+	}
+	return map;
+}
+
+/**
  * Fetch every price level for a set of item ids (quantity 1 only).
  *
  * Deliberately separate from `fetchFullCatalog` rather than folded into it: the
@@ -177,6 +213,11 @@ export async function fetchFullCatalog(
 		rows.map((r) => String(str(r.id))).filter(Boolean),
 	);
 
+	const kitMembers = await fetchKitMembers(
+		client,
+		rows.filter((r) => str(r.itemtype) === "Kit").map((r) => String(str(r.id))),
+	);
+
 	return rows.map((r): CatalogRecord => {
 		const id = String(str(r.id));
 		const primaryId = str(r.storedisplayimage);
@@ -203,6 +244,7 @@ export async function fetchFullCatalog(
 			size: str(r.size),
 			searchKeywords: str(r.searchkeywords),
 			lastModified: str(r.lastmodifieddate),
+			members: kitMembers.get(id) ?? [],
 		};
 	});
 }

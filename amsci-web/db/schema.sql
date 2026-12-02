@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS products (
   size            TEXT,
   search_keywords TEXT,
   last_modified   TEXT,                       -- NetSuite lastmodifieddate (incremental cursor)
-  synced_at       TEXT NOT NULL               -- ISO timestamp of the sync run that wrote this row
+  synced_at       TEXT NOT NULL,              -- ISO timestamp of the sync run that wrote this row
+  members         TEXT NOT NULL DEFAULT '[]'  -- Kit items: JSON [{internalId, sku, qty}] (migration 0009)
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category ON products (category_name);

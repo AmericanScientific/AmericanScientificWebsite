@@ -6,7 +6,7 @@
  * `synced_at` stamps every row with the run that wrote it, so a full sync can
  * prune items that fell out of the catalog with a single cheap DELETE.
  */
-import type { CatalogRecord, TierPriceRecord } from "./types";
+import type { CatalogRecord, KitMember, TierPriceRecord } from "./types";
 
 /** Shape of a `products` row as returned by D1. */
 interface ProductRow {
@@ -23,6 +23,8 @@ interface ProductRow {
 	size: string | null;
 	search_keywords: string | null;
 	last_modified: string | null;
+	/** JSON array of KitMember (migration 0009); absent on an unmigrated DB. */
+	members?: string | null;
 }
 
 function parseJsonArray(v: string | null | undefined): string[] {
@@ -30,6 +32,24 @@ function parseJsonArray(v: string | null | undefined): string[] {
 	try {
 		const parsed = JSON.parse(v);
 		return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+	} catch {
+		return [];
+	}
+}
+
+function parseMembers(v: string | null | undefined): KitMember[] {
+	if (!v) return [];
+	try {
+		const parsed = JSON.parse(v);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter(
+			(m): m is KitMember =>
+				!!m &&
+				typeof m.sku === "string" &&
+				typeof m.internalId === "string" &&
+				typeof m.qty === "number" &&
+				m.qty > 0,
+		);
 	} catch {
 		return [];
 	}
@@ -50,6 +70,7 @@ function rowToRecord(r: ProductRow): CatalogRecord {
 		size: r.size ?? null,
 		searchKeywords: r.search_keywords ?? null,
 		lastModified: r.last_modified ?? null,
+		members: parseMembers(r.members),
 	};
 }
 
@@ -121,11 +142,11 @@ export async function getCatalogLinesBySku(
 
 const UPSERT_SQL =
 	"INSERT INTO products " +
-	"(internal_id, sku, title, description, price, image, gallery, grades, category_name, item_type, size, search_keywords, last_modified, synced_at) " +
-	"VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14) " +
+	"(internal_id, sku, title, description, price, image, gallery, grades, category_name, item_type, size, search_keywords, last_modified, synced_at, members) " +
+	"VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15) " +
 	"ON CONFLICT(internal_id) DO UPDATE SET " +
 	"sku=?2, title=?3, description=?4, price=?5, image=?6, gallery=?7, grades=?8, " +
-	"category_name=?9, item_type=?10, size=?11, search_keywords=?12, last_modified=?13, synced_at=?14";
+	"category_name=?9, item_type=?10, size=?11, search_keywords=?12, last_modified=?13, synced_at=?14, members=?15";
 
 /** Upsert records into D1 in batched transactions, stamping each with `syncedAt`. */
 export async function upsertProducts(
@@ -153,6 +174,7 @@ export async function upsertProducts(
 				r.searchKeywords,
 				r.lastModified,
 				syncedAt,
+				JSON.stringify(r.members ?? []),
 			),
 		);
 		await db.batch(batch);

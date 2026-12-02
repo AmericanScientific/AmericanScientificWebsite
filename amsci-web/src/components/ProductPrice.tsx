@@ -12,6 +12,35 @@ type State =
 	// commercial information and is deliberately not sent to the browser.
 	| { kind: "authed"; price: number | null };
 
+export const LockIcon = (
+	<svg viewBox="0 0 24 24" className="h-4 w-4 text-brand-blue" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+		<rect x="3" y="11" width="18" height="10" rx="2" />
+		<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+	</svg>
+);
+
+/** The guest state of every gated price block: no price, no order button, a sign-in link. */
+export function PricingSignInPrompt() {
+	return (
+		<div>
+			<div className="flex items-center gap-2">
+				{LockIcon}
+				<span className="font-display text-lg font-semibold text-slate-900">Sign in to see pricing</span>
+			</div>
+			<p className="mt-2 text-xs text-slate-500">
+				Wholesale pricing is account-specific with quantity breaks. Sign in to see your
+				negotiated price and place an order.
+			</p>
+			<Link
+				href="/login"
+				className="brand-gradient mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-blue/20 transition-all hover:shadow-xl hover:brightness-105 active:scale-[0.99]"
+			>
+				Sign in to your account
+			</Link>
+		</div>
+	);
+}
+
 /**
  * Login-gated price block. Prices are never baked into the (ISR-cached, public)
  * product HTML — this client component fetches the viewer's price from the
@@ -47,13 +76,6 @@ export function ProductPrice({
 		};
 	}, [sku]);
 
-	const LockIcon = (
-		<svg viewBox="0 0 24 24" className="h-4 w-4 text-brand-blue" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-			<rect x="3" y="11" width="18" height="10" rx="2" />
-			<path d="M7 11V7a5 5 0 0 1 10 0v4" />
-		</svg>
-	);
-
 	return (
 		<div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 			{state.kind === "loading" && (
@@ -64,24 +86,7 @@ export function ProductPrice({
 				</div>
 			)}
 
-			{state.kind === "guest" && (
-				<div>
-					<div className="flex items-center gap-2">
-						{LockIcon}
-						<span className="font-display text-lg font-semibold text-slate-900">Sign in to see pricing</span>
-					</div>
-					<p className="mt-2 text-xs text-slate-500">
-						Wholesale pricing is account-specific with quantity breaks. Sign in to see your
-						negotiated price and place an order.
-					</p>
-					<Link
-						href="/login"
-						className="brand-gradient mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-blue/20 transition-all hover:shadow-xl hover:brightness-105 active:scale-[0.99]"
-					>
-						Sign in to your account
-					</Link>
-				</div>
-			)}
+			{state.kind === "guest" && <PricingSignInPrompt />}
 
 			{state.kind === "authed" && (
 				<div>

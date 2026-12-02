@@ -10,6 +10,7 @@ import {
 import { getCatalog } from "@/data/catalog-source";
 import type { CatalogRecord } from "@/lib/catalog/types";
 import { hasTeacherGuide } from "@/lib/teacher-guides";
+import { packForSku, packHref } from "@/data/classroom-packs";
 import {
 	pageForSku,
 	isMultiVariant,
@@ -49,6 +50,7 @@ function slugForClass(name: string | null): string {
 }
 
 function toProduct(c: CatalogRecord): Product {
+	const pack = packForSku(c.sku);
 	return {
 		internalId: c.internalId,
 		sku: c.sku,
@@ -59,8 +61,17 @@ function toProduct(c: CatalogRecord): Product {
 		category: slugForClass(c.categoryName),
 		grades: c.grades ?? [],
 		teacherGuideAvailable: hasTeacherGuide(c.sku),
+		members: c.members ?? [],
+		...(pack ? { href: packHref(pack, c.sku) } : {}),
 	};
 }
+
+/**
+ * Classroom Pack kit SKUs have their own section (/classroom-packs) and are kept
+ * out of the category grids and counts. They still appear in search, linking to
+ * their pack page via `href`.
+ */
+const notAPack = (p: Product) => !packForSku(p.sku);
 
 /** The catalog mapped to the storefront Product shape. Memoized per render. */
 export const getAllProducts = cache(async (): Promise<Product[]> => {
@@ -130,12 +141,12 @@ export async function collapseToPages(
 
 /** The full catalog collapsed to listing cards (one per page; ~975). */
 export async function getListingProducts(): Promise<Product[]> {
-	return collapseToPages(await getAllProducts());
+	return collapseToPages((await getAllProducts()).filter(notAPack));
 }
 
 /** Products in a single leaf category (by leaf slug), collapsed to one card per page. */
 export async function getProductsByLeaf(leafSlug: string): Promise<Product[]> {
-	const products = await getAllProducts();
+	const products = (await getAllProducts()).filter(notAPack);
 	return collapseToPages(products.filter((p) => p.category === leafSlug));
 }
 
@@ -148,7 +159,7 @@ export async function getProductsByLeaf(leafSlug: string): Promise<Product[]> {
 export async function getProductsByParent(parentSlug: string): Promise<Product[]> {
 	const parent = getParentCategory(parentSlug);
 	if (!parent) return [];
-	const products = await getAllProducts();
+	const products = (await getAllProducts()).filter(notAPack);
 	if (parent.children?.length) {
 		const leaves = new Set(parent.children.map((c) => c.slug));
 		return collapseToPages(products.filter((p) => leaves.has(p.category) || p.category === parentSlug));
@@ -181,6 +192,7 @@ export async function getLeafProductCounts(): Promise<Record<string, number>> {
 		seen[leaf.slug] = new Set();
 	}
 	for (const p of products) {
+		if (!notAPack(p)) continue;
 		const bucket = (seen[p.category] ??= new Set());
 		const page = pageForSku(p.sku);
 		const unit = page && isMultiVariant(page) ? page.page_id : p.sku;
