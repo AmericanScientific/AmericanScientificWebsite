@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatPrice } from "@/lib/format";
 import { OrderControls } from "@/components/OrderControls";
 import { LockIcon } from "@/components/ProductPrice";

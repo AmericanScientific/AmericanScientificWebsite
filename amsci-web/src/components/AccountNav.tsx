@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCart } from "@/lib/cart/cart-context";
 
 type Me = { id: number; email: string; displayName: string; isAdmin?: boolean } | null;

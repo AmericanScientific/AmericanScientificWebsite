@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LoginForm } from "@/components/LoginForm";
 
 export const metadata: Metadata = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /**
  * Homepage "Ready to order at your account price?" CTA band. Shown ONLY to

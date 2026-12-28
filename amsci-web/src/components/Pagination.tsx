@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import {
 	PAGE_BTN,
 	PAGE_BTN_ACTIVE,

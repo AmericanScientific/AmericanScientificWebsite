@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/lib/cart/cart-context";
 
