@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { OrganizationJsonLd } from "@/components/JsonLd";
 import { canonicalMeta } from "@/lib/site";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getTopLevelCategories } from "@/data/categories";
 import { categoryTheme } from "@/lib/categoryTheme";
 import { getListingProducts, getLeafProductCounts, getProductsByParent } from "@/data/products";

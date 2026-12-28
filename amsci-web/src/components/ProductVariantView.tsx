@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Product } from "@/types/product";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductPrice } from "@/components/ProductPrice";

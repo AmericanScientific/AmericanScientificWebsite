@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /**
  * A next/link that tilts in 3D toward the cursor with a subtle glare — used for

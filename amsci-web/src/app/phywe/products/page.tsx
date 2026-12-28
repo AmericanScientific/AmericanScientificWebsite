@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { phyweByCategory, phyweCategories } from "@/data/phywe";
 import { PhyweCard } from "@/components/PhyweCard";
 import { paginate, pageWindow } from "@/lib/pagination";
